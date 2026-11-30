@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#121418;--surface:#1b1e24;--line:#2a2e36;--text:#e9e7e2;--muted:#8d929c;--accent:#9db4ff;--ok:#7fcf9e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+header p{margin:0;color:var(--muted);font-size:14px}
+h1{margin:0;font-size:28px;font-weight:700}
+#clock{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted)}
+h3{font-size:15px;font-weight:700;margin:32px 0 10px;color:var(--muted)}
+.now{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+.now .lab{margin:0;color:var(--accent);font-size:14px;font-weight:500}
+.now h2{margin:6px 0 4px;font-size:clamp(28px,8vw,40px);line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.now .sub{margin:0;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:18px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.prog{margin:0;font-size:13px;color:var(--muted)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:28px 96px 1fr 34px 36px;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid transparent}
+li.cur{background:var(--surface);border-color:var(--line)}
+li.done .tx{color:var(--muted);text-decoration:line-through}
+input,textarea,button{font:inherit;color:inherit}
+li input[type=time],li input[type=text]{background:transparent;border:0;border-bottom:1px solid transparent;padding:6px 2px;width:100%;min-width:0;border-radius:0}
+li input:hover{border-bottom-color:var(--line)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
+.x{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;border-radius:8px;height:32px}
+.x:hover{color:var(--text);background:var(--line)}
+form{display:grid;grid-template-columns:110px 1fr auto;gap:8px}
+form input,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:130px;resize:vertical;margin-top:6px}
+label{display:block;margin-top:20px;font-size:14px;color:var(--muted)}
+button.b{background:var(--accent);color:#10131a;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+button.g{background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer}
+button.g:hover{background:var(--surface)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.empty{color:var(--muted);padding:6px 2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.chip{background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--muted)}.chip.on{background:var(--accent);color:#10131a;border-color:var(--accent);font-weight:700}.ds{font-size:12px;color:var(--muted);padding-left:2px}.bell{opacity:.3;font-size:16px}.bell.on{opacity:1}label.chk{display:flex;gap:8px;align-items:center;margin:12px 0;color:var(--text)}
+.in,select.in{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0;color:inherit;font:inherit}
+a.g{border:1px solid var(--line);border-radius:10px;padding:10px 16px;color:inherit;text-decoration:none;display:inline-block;white-space:nowrap}
+a.g:hover{background:var(--surface)}
+form.tf{grid-template-columns:repeat(3,1fr)}.sp2{grid-column:span 2}.sp3{grid-column:1/-1}
+.tr{display:grid;gap:8px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.tr.t{grid-template-columns:1fr 32px}.tr.b{grid-template-columns:24px 1fr 32px}
+.tsum{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.tsum b{display:block;font-size:20px}.sm{font-size:13px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#toasts{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;display:flex;flex-direction:column;gap:8px;align-items:center;z-index:20;pointer-events:none}
+.toast{pointer-events:auto;width:100%;max-width:520px;background:var(--accent);color:#10131a;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast button{background:#10131a;color:var(--text);border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:500}
+@media(max-width:480px){li{grid-template-columns:26px 80px 1fr 30px 30px;padding:8px 4px}form{grid-template-columns:100px 1fr}form button{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p id="date"></p><h1>My day</h1></div>
+  <div id="clock" aria-live="off"></div>
+</header>
+
+<section class="now" aria-live="polite">
+  <p class="lab">Now</p>
+  <h2 id="nowText">Add your routine to begin</h2>
+  <p class="sub" id="nowSub"></p>
+  <div class="bar"><i id="fill"></i></div>
+  <p class="prog" id="prog"></p>
+</section>
+
+<h3 id="schTitle">Today’s schedule</h3>
+<div class="chips" id="viewDays"></div>
+<ul id="list"></ul>
+
+<h3>Build your routine</h3>
+<label>Days for new tasks (pick one or many)</label>
+<div class="chips" id="addDays" style="margin-top:8px"></div>
+<label class="chk"><input type="checkbox" id="aAlarm"> Ring new tasks as an alarm (keeps ringing until you stop it)</label>
+<form id="addForm">
+  <input type="time" id="aTime" required aria-label="Time">
+  <input type="text" id="aText" placeholder="What to do" required aria-label="Task">
+  <button class="b" type="submit">Add task</button>
+</form>
+<label for="bulk">Or write or say your whole routine, one task per line</label>
+<textarea id="bulk" placeholder="6:30 am Wake up&#10;7:00 am Exercise&#10;9:00 am College&#10;6:00 pm Study&#10;10:30 pm Sleep"></textarea>
+<div class="row">
+  <button class="g" id="mic" type="button">Speak</button>
+  <button class="b" id="imp" type="button">Add to routine</button>
+</div>
+<p class="hint" id="hint">Start each task with its time, for example “7 am gym”. You can fix any time or task in the schedule above.</p>
+
+<h3>JEE 2028</h3>
+<p class="prog" id="exam" style="font-size:16px;color:var(--text)"></p>
+<div class="row" style="margin-top:8px">
+  <input type="date" id="examDate" class="in" style="width:auto" aria-label="JEE exam date">
+  <input type="text" id="courseUrl" class="in" style="flex:1;min-width:160px" placeholder="Your course app link" aria-label="Course app link">
+  <a class="g" id="openCourse" target="_blank" rel="noopener">Open course app</a>
+</div>
+<p class="hint" id="cHint">Set the exam date for a countdown. Paste your course app link to open it from here.</p>
+
+<h3>Test analysis</h3>
+<div class="tsum" id="tSum"></div>
+<form id="tForm" class="tf">
+  <input type="text" id="tName" class="sp2" placeholder="Test name" required aria-label="Test name">
+  <input type="date" id="tDate" aria-label="Test date">
+  <input type="number" id="tP" placeholder="Physics" min="-100" max="100" step="any" aria-label="Physics marks out of 100">
+  <input type="number" id="tC" placeholder="Chemistry" min="-100" max="100" step="any" aria-label="Chemistry marks out of 100">
+  <input type="number" id="tM" placeholder="Maths" min="-100" max="100" step="any" aria-label="Maths marks out of 100">
+  <input type="text" id="tNote" class="sp3" placeholder="What went wrong? (silly mistakes, weak chapters)" aria-label="Mistakes">
+  <button class="b sp3" type="submit">Save test</button>
+</form>
+<div id="tList"></div>
+
+<h3>Backlog</h3>
+<form id="bForm">
+  <select id="bSub" class="in" aria-label="Subject"><option>Physics</option><option>Chemistry</option><option>Maths</option></select>
+  <input type="text" id="bText" placeholder="Chapter or topic" required aria-label="Chapter or topic">
+  <button class="b" type="submit">Add</button>
+</form>
+<p class="hint" id="bCount"></p>
+<div id="bList"></div>
+
+<h3>Reminders</h3>
+<div class="row" style="margin-top:0">
+  <button class="g" id="notif" type="button">Turn on notifications</button>
+  <button class="g" id="snd" type="button">Sound: on</button>
+  <button class="g" id="clr" type="button">Clear routine</button>
+</div>
+<p class="hint">Reminders work while this page is open. Keep it open in a tab on your phone or computer.</p>
+</main>
+<div id="toasts"></div>
+
+<script>
+(function(){
+var KEY="myday.v1";
+var S={routine:[],done:[],fired:[],day:"",sound:true};
+function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function pad(n){return (n<10?"0":"")+n}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.routine)S=o}}catch(e){}
+  if(S.day!==dayKey()){S.day=dayKey();S.done=[];S.fired=[]}
+  S.tests=S.tests||[];S.backlog=S.backlog||[];S.exam=S.exam||"";S.course=S.course||"";
+  S.routine.forEach(function(r){if(!r.d)r.d=[0,1,2,3,4,5,6]})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toMin(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+function fmt(t){var h=+t.split(":")[0],m=t.split(":")[1],ap=h>=12?"pm":"am";h=h%12||12;return h+":"+m+" "+ap}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],DNF=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],viewDay=new Date().getDay(),addSel=[viewDay];
+function sorted(day){if(day==null)day=new Date().getDay();return S.routine.filter(function(r){return r.d.indexOf(day)>-1}).sort(function(a,b){return toMin(a.t)-toMin(b.t)})}
+var $=function(id){return document.getElementById(id)};
+
+function parse(line){
+  var m=line.match(/^\s*(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*[-–—:,.]?\s*(.+)$/i);
+  if(!m)return null;
+  var h=+m[1],mi=+(m[2]||0),ap=(m[3]||"").toLowerCase().replace(/\./g,"");
+  if(ap==="pm"&&h<12)h+=12;
+  if(ap==="am"&&h===12)h=0;
+  if(h>23||mi>59)return null;
+  return{id:uid(),t:pad(h)+":"+pad(mi),text:m[4].trim()};
+}
+function importText(txt){
+  txt=txt.replace(/\s+(?=\d{1,2}[:.]\d{2}\b|\d{1,2}\s?(?:a\.?m\.?|p\.?m\.?)(?=\s|$))/gi,"\n");
+  if(!addSel.length){$("hint").textContent="Pick at least one day first.";return 0}
+  var added=0,bad=0;
+  txt.split(/\n+/).forEach(function(l){
+    if(!l.trim())return;
+    var r=parse(l);
+    if(r&&r.text){r.d=addSel.slice();r.a=$("aAlarm").checked;S.routine.push(r);added++}else bad++;
+  });
+  save();render();
+  $("hint").textContent=added?("Added "+added+" task"+(added>1?"s":"")+(bad?(". Skipped "+bad+" line"+(bad>1?"s":"")+" without a time."):".")):"No tasks found. Start each line with a time, like “7 am gym”.";
+  return added;
+}
+
+function render(){
+  var ul=$("list"),items=sorted(viewDay);
+  ul.innerHTML="";
+  if(!items.length){var e=document.createElement("li");e.style.display="block";e.className="empty";e.textContent="Nothing yet. Add a task or paste your routine below.";ul.appendChild(e)}
+  var cur=viewDay===new Date().getDay()?currentTask():null;
+  items.forEach(function(r){
+    var li=document.createElement("li");
+    var isDone=S.done.indexOf(r.id)>-1;
+    li.className=(isDone?"done ":"")+(cur&&cur.id===r.id?"cur":"");
+    var cb=document.createElement("input");cb.type="checkbox";cb.checked=isDone;cb.disabled=viewDay!==new Date().getDay();cb.setAttribute("aria-label","Done: "+r.text);
+    cb.onchange=function(){var i=S.done.indexOf(r.id);if(i>-1)S.done.splice(i,1);else S.done.push(r.id);save();render()};
+    var ti=document.createElement("input");ti.type="time";ti.value=r.t;ti.setAttribute("aria-label","Time");
+    ti.onchange=function(){if(ti.value){r.t=ti.value;S.fired=S.fired.filter(function(x){return x!==r.id});save();render()}};
+    var tx=document.createElement("input");tx.type="text";tx.className="tx";tx.value=r.text;tx.setAttribute("aria-label","Task");
+    tx.onchange=function(){r.text=tx.value.trim()||r.text;save();render()};
+    var x=document.createElement("button");x.className="x";x.type="button";x.textContent="×";x.setAttribute("aria-label","Delete "+r.text);
+    x.title=r.d.length>1?"Remove from this day only":"Delete";
+    x.onclick=function(){if(r.d.length>1&&r.d.indexOf(viewDay)>-1){r.d.splice(r.d.indexOf(viewDay),1)}else{S.routine=S.routine.filter(function(q){return q.id!==r.id})}save();render()};
+    var bl=document.createElement("button");bl.type="button";bl.className="x bell"+(r.a?" on":"");bl.textContent="⏰";bl.setAttribute("aria-pressed",r.a?"true":"false");bl.setAttribute("aria-label","Alarm for "+r.text);bl.title=r.a?"Alarm on":"Alarm off";
+    bl.onclick=function(){r.a=!r.a;save();render()};
+    var w=document.createElement("div");w.appendChild(tx);var ds=document.createElement("div");ds.className="ds";ds.textContent=daysText(r.d);w.appendChild(ds);
+    li.appendChild(cb);li.appendChild(ti);li.appendChild(w);li.appendChild(bl);li.appendChild(x);
+    ul.appendChild(li);
+  });
+  renderChips();
+  updateNow();
+}
+
+function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes()}
+function daysText(d){if(d.length===7)return "Every day";return [1,2,3,4,5,6,0].filter(function(k){return d.indexOf(k)>-1}).map(function(k){return DN[k]}).join(", ")}
+function chips(el,isOn,onClick){el.innerHTML="";[1,2,3,4,5,6,0].forEach(function(d){var b=document.createElement("button");b.type="button";b.className="chip"+(isOn(d)?" on":"");b.textContent=DN[d];b.setAttribute("aria-pressed",isOn(d)?"true":"false");b.onclick=function(){onClick(d)};el.appendChild(b)})}
+function renderChips(){var t=new Date().getDay();
+  chips($("viewDays"),function(d){return d===viewDay},function(d){viewDay=d;addSel=[d];render()});
+  chips($("addDays"),function(d){return addSel.indexOf(d)>-1},function(d){var i=addSel.indexOf(d);if(i>-1)addSel.splice(i,1);else addSel.push(d);renderChips()});
+  $("schTitle").textContent=viewDay===t?"Today’s schedule":DNF[viewDay]+" schedule"}
+function currentTask(){var c=null,nm=nowMin();sorted().forEach(function(r){if(toMin(r.t)<=nm)c=r});return c}
+function nextTask(){var nm=nowMin(),n=null;sorted().forEach(function(r){if(!n&&toMin(r.t)>nm)n=r});return n}
+
+function updateNow(){
+  var items=sorted(),c=currentTask(),n=nextTask();
+  var nm=nowMin();
+  if(!items.length){$("nowText").textContent=S.routine.length?"Nothing planned today":"Add your routine to begin";$("nowSub").textContent=S.routine.length?"Add tasks for today below.":"";$("fill").style.width="0";$("prog").textContent="";return}
+  if(c){$("nowText").textContent=c.text;$("nowSub").textContent="Since "+fmt(c.t)+(n?". Next: "+n.text+" at "+fmt(n.t)+", in "+dur(toMin(n.t)-nm)+".":". That is the last task today.")}
+  else{$("nowText").textContent="Free until "+fmt(items[0].t);$("nowSub").textContent="First task: "+items[0].text+", in "+dur(toMin(items[0].t)-nm)+"."}
+  var d=items.filter(function(r){return S.done.indexOf(r.id)>-1}).length;
+  $("fill").style.width=Math.round(d/items.length*100)+"%";
+  $("prog").textContent=d+" of "+items.length+" done today";
+}
+function dur(m){if(m<1)return "less than a minute";if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+" min":"")}
+
+var ac=null;
+function beep(force){
+  if(!S.sound&&!force)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25].forEach(function(d,i){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i?880:660;o.connect(g);g.connect(ac.destination);
+      var t=ac.currentTime+d;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22);o.start(t);o.stop(t+0.25)})}catch(e){}
+}
+function toast(msg){
+  var t=document.createElement("div");t.className="toast";t.setAttribute("role","alert");
+  var s=document.createElement("span");s.textContent=msg;
+  var b=document.createElement("button");b.textContent="Dismiss";b.onclick=function(){t.remove()};
+  t.appendChild(s);t.appendChild(b);$("toasts").appendChild(t);
+}
+function fire(r){
+  S.fired.push(r.id);save();
+  if(r.a){alarm(r)}else{toast(fmt(r.t)+": "+r.text);beep()}
+  try{if(window.Notification&&Notification.permission==="granted")new Notification("Time for: "+r.text,{body:fmt(r.t)})}catch(e){}
+}
+
+function alarm(r){
+  var t=document.createElement("div");t.className="toast";t.setAttribute("role","alert");
+  var s=document.createElement("span");s.textContent="Alarm "+fmt(r.t)+": "+r.text;
+  var bx=document.createElement("span");bx.style.display="flex";bx.style.gap="6px";
+  var sn=document.createElement("button");sn.textContent="Snooze 5 min";
+  var st=document.createElement("button");st.textContent="Stop";
+  var iv=setInterval(function(){beep(true)},2500);beep(true);
+  function end(){clearInterval(iv);t.remove()}
+  st.onclick=end;sn.onclick=function(){end();setTimeout(function(){alarm(r)},300000)};
+  bx.appendChild(sn);bx.appendChild(st);t.appendChild(s);t.appendChild(bx);$("toasts").appendChild(t);
+}
+var lastMin=-1;
+function tick(){
+  var n=new Date();
+  $("clock").textContent=pad(n.getHours()%12||12)+":"+pad(n.getMinutes());
+  $("date").textContent=n.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+  if(S.day!==dayKey()){S.day=dayKey();S.done=[];S.fired=[];save();render()}
+  var nm=nowMin();
+  sorted().forEach(function(r){var m=toMin(r.t);if(m<=nm&&nm-m<=5&&S.fired.indexOf(r.id)<0)fire(r)});
+  if(nm!==lastMin){lastMin=nm;render()}
+}
+
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function todayStr(){var n=new Date();return n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate())}
+function tot(t){return t.p+t.c+t.m}
+function renderStudy(){
+  if(S.exam){var dl=Math.ceil((new Date(S.exam+"T00:00:00")-new Date())/864e5);$("exam").textContent=dl>0?dl+" days to go":"The exam date has passed."}else $("exam").textContent="No exam date set yet.";
+  var T=S.tests.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+  var sum=$("tSum");sum.innerHTML="";
+  if(!T.length){sum.textContent="No tests yet. Save your first test below."}
+  else{
+    var totals=T.map(tot);
+    var avg=Math.round(totals.reduce(function(a,b){return a+b},0)/T.length),best=Math.max.apply(null,totals);
+    var sa=[["Physics","p"],["Chemistry","c"],["Maths","m"]].map(function(s){return [s[0],T.reduce(function(a,t){return a+t[s[1]]},0)/T.length]});
+    sa.sort(function(a,b){return a[1]-b[1]});
+    [[avg+"/300","Average"],[best+"/300","Best"],[sa[0][0],"Weakest, avg "+Math.round(sa[0][1])+"/100"]].forEach(function(p){var d=el("div");d.appendChild(el("b",null,p[0]));d.appendChild(el("span","sm",p[1]));sum.appendChild(d)});
+    if(T.length>1){var L=totals.slice(-10),pts=L.map(function(v,i){return Math.round(10+i*280/(L.length-1))+","+Math.round(54-Math.max(0,Math.min(300,v))/300*48)}).join(" ");
+      var ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg");sv.setAttribute("viewBox","0 0 300 60");sv.setAttribute("width","170");sv.setAttribute("role","img");sv.setAttribute("aria-label","Total score trend");
+      var pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",pts);pl.setAttribute("fill","none");pl.setAttribute("stroke","#9db4ff");pl.setAttribute("stroke-width","3");sv.appendChild(pl);sum.appendChild(sv)}
+  }
+  var tl=$("tList");tl.innerHTML="";
+  T.slice().reverse().forEach(function(t){
+    var r=el("div","tr t"),m=el("div");
+    m.appendChild(el("div",null,t.n+": "+tot(t)+"/300"));
+    m.appendChild(el("div","sm",t.d+" (Physics "+t.p+", Chemistry "+t.c+", Maths "+t.m+")"));
+    if(t.x)m.appendChild(el("div","sm","Mistakes: "+t.x));
+    var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","Delete test "+t.n);
+    x.onclick=function(){S.tests=S.tests.filter(function(q){return q.id!==t.id});save();renderStudy()};
+    r.appendChild(m);r.appendChild(x);tl.appendChild(r);
+  });
+  var B=S.backlog.slice().sort(function(a,b){return (a.k?1:0)-(b.k?1:0)}),pend=B.filter(function(b){return !b.k}).length;
+  $("bCount").textContent=B.length?pend+" pending, "+(B.length-pend)+" cleared":"No backlog. Add chapters you still need to finish.";
+  var bl=$("bList");bl.innerHTML="";
+  B.forEach(function(b){
+    var r=el("div","tr b"),cb=el("input");cb.type="checkbox";cb.checked=!!b.k;cb.setAttribute("aria-label","Cleared: "+b.x);
+    cb.onchange=function(){b.k=cb.checked;save();renderStudy()};
+    var tx=el("div",b.k?"sm":null,b.s+": "+b.x);if(b.k)tx.style.textDecoration="line-through";
+    var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","Delete "+b.x);
+    x.onclick=function(){S.backlog=S.backlog.filter(function(q){return q.id!==b.id});save();renderStudy()};
+    r.appendChild(cb);r.appendChild(tx);r.appendChild(x);bl.appendChild(r);
+  });
+}
+function linkCourse(){var u=$("courseUrl").value.trim(),a=$("openCourse");if(u&&!/^https?:\/\//i.test(u))u="https://"+u;if(/^https?:\/\/[^\s]+\.[^\s]+$/i.test(u))a.href=u;else a.removeAttribute("href")}
+$("courseUrl").oninput=function(){S.course=this.value.trim();save();linkCourse()};
+$("openCourse").onclick=function(e){if(!this.getAttribute("href")){e.preventDefault();$("cHint").textContent="Paste your course app link first."}else $("cHint").textContent=""};
+$("examDate").onchange=function(){S.exam=this.value;save();renderStudy()};
+$("tForm").onsubmit=function(e){e.preventDefault();
+  var g=function(i){var v=parseFloat($(i).value);return isNaN(v)?0:Math.max(-100,Math.min(100,v))};
+  S.tests.push({id:uid(),n:$("tName").value.trim(),d:$("tDate").value||todayStr(),p:g("tP"),c:g("tC"),m:g("tM"),x:$("tNote").value.trim()});
+  save();this.reset();$("tDate").value=todayStr();renderStudy();
+};
+$("bForm").onsubmit=function(e){e.preventDefault();var x=$("bText").value.trim();if(!x)return;
+  S.backlog.push({id:uid(),s:$("bSub").value,x:x,k:false});save();$("bText").value="";renderStudy();
+};
+$("addForm").onsubmit=function(e){
+  e.preventDefault();
+  var t=$("aTime").value,x=$("aText").value.trim();
+  if(!t||!x)return;
+  if(!addSel.length){$("hint").textContent="Pick at least one day first.";return}
+  S.routine.push({id:uid(),t:t,text:x,d:addSel.slice(),a:$("aAlarm").checked});save();render();
+  $("aText").value="";$("aText").focus();$("hint").textContent="Added “"+x+"” at "+fmt(t)+".";
+};
+$("imp").onclick=function(){var v=$("bulk").value;if(v.trim()&&importText(v))$("bulk").value=""};
+
+var rec=null,listening=false;
+$("mic").onclick=function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$("hint").textContent="Voice input is not available in this browser. Type your routine instead, or use your keyboard’s microphone button.";return}
+  if(listening&&rec){rec.stop();return}
+  try{
+    rec=new SR();rec.continuous=true;rec.interimResults=false;rec.lang="en-IN";
+    rec.onresult=function(ev){var s="";for(var i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)s+=ev.results[i][0].transcript+" ";
+      var b=$("bulk");b.value=(b.value?b.value.trim()+"\n":"")+s.trim()};
+    rec.onend=function(){listening=false;$("mic").textContent="Speak"};
+    rec.onerror=function(){listening=false;$("mic").textContent="Speak";$("hint").textContent="Could not use the microphone here. Type your routine instead, or use your keyboard’s microphone button."};
+    rec.start();listening=true;$("mic").textContent="Stop";
+    $("hint").textContent="Listening. Say each task with its time, like “seven am gym, nine am college”, then tap Stop and Add to routine.";
+  }catch(e){$("hint").textContent="Voice input could not start. Type your routine instead."}
+};
+
+$("notif").onclick=function(){
+  try{if(!window.Notification){$("hint").textContent="This browser does not support notifications. You will still see an alert and hear a sound.";return}
+    Notification.requestPermission().then(function(p){$("notif").textContent=p==="granted"?"Notifications on":"Turn on notifications";
+      $("hint").textContent=p==="granted"?"Notifications are on.":"Notifications are blocked. You will still see an alert and hear a sound."})}
+  catch(e){$("hint").textContent="Notifications are not available here. You will still see an alert and hear a sound."}
+};
+$("snd").onclick=function(){S.sound=!S.sound;$("snd").textContent="Sound: "+(S.sound?"on":"off");save();if(S.sound)beep()};
+$("clr").onclick=function(){if(S.routine.length&&confirm("Delete your whole routine?")){S.routine=[];S.done=[];S.fired=[];save();render()}};
+
+load();
+$("snd").textContent="Sound: "+(S.sound?"on":"off");
+try{if(window.Notification&&Notification.permission==="granted")$("notif").textContent="Notifications on"}catch(e){}
+$("examDate").value=S.exam;$("courseUrl").value=S.course;$("tDate").value=todayStr();linkCourse();renderStudy();
+render();tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
