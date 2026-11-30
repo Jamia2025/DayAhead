@@ -16,7 +16,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm install
-      - run: npm install -D typescript
+      - run: npm install -D --save-exact typescript@5.9.3
       - run: npm run build
       - run: npx cap add android
       - run: npx cap sync android
